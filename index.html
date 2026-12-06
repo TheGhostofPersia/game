@@ -38,7 +38,6 @@ button{font-family:inherit}
 #gameScreen.enter{opacity:0;transform:translateY(26px) scale(.97)}
 #gameScreen.exit{opacity:0;transform:translateY(26px) scale(.97);pointer-events:none}
 .menu-bg{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 12% 6%,#7c5cff4d,transparent 42%),radial-gradient(circle at 90% 20%,#22d3ee29,transparent 45%),radial-gradient(circle at 50% 105%,#ec489933,transparent 55%)}
-/* INCREASED TOP PADDING FOR MENU */
 .menu-inner{position:relative;z-index:2;height:100%;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 46px) 16px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column}
 .menu-head{text-align:center;margin-bottom:18px;animation:fadeUp .6s ease .1s both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
@@ -64,7 +63,6 @@ button{font-family:inherit}
 /* TOPBAR */
 .game-stage{position:absolute;inset:0;overflow:hidden;background:#07070f;touch-action:none}
 .game-stage canvas{display:block}
-/* INCREASED TOP PADDING FOR GAME SCREEN */
 .game-topbar{position:absolute;top:0;left:0;right:0;z-index:20;padding:calc(7vh + env(safe-area-inset-top) + 15px) 14px 10px;display:flex;align-items:flex-start;gap:12px;pointer-events:none;background:linear-gradient(to bottom,#07070fe6,#07070f8c 55%,transparent)}
 .game-topbar>*{pointer-events:auto}
 .icon-btn{width:42px;height:42px;flex:0 0 42px;display:flex;align-items:center;justify-content:center;border-radius:13px;border:1px solid var(--line);background:#ffffff12;color:#cfcfe8;font-size:26px;cursor:pointer}
@@ -98,9 +96,8 @@ button{font-family:inherit}
 .ov-row b{font:19px Orbitron;color:white}
 .ov-row:last-child b{color:var(--cyan)}
 
-/* Ball Sort undo button */
-/* ADJUSTED TO MATCH NEW TOPBAR POSITION */
-.sort-undo{position:absolute;z-index:15;top:calc(7vh + env(safe-area-inset-top) + 65px);right:14px;display:none;align-items:center;gap:6px;padding:8px 14px;border-radius:12px;border:1px solid #ffffff24;background:#ffffff12;color:#cfcfe8;font:700 11px Orbitron;letter-spacing:.08em;cursor:pointer}
+/* Ball Sort undo button - ADJUSTED TOP POSITION */
+.sort-undo{position:absolute;z-index:15;top:calc(7vh + env(safe-area-inset-top) + 52px);right:14px;display:none;align-items:center;gap:6px;padding:8px 14px;border-radius:12px;border:1px solid #ffffff24;background:#ffffff12;color:#cfcfe8;font:700 11px Orbitron;letter-spacing:.08em;cursor:pointer}
 .sort-undo.show{display:flex}
 .sort-undo:active{transform:scale(.94)}
 .sort-undo b{color:#43e97b;font:800 12px Orbitron}
