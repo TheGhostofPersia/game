@@ -18,8 +18,14 @@ body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;
 @keyframes screenIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 .hidden{display:none !important}
 
-/* ============ LOADING ============ */
-#loading{background:#2b1a0e;z-index:100}
+/* ============ SPLASH + LOADING ============ */
+#splash{background:transparent;z-index:110;transition:opacity .45s ease}
+#splash.leaving{opacity:0}
+.splash-logo{font-size:3.2rem;margin-bottom:12px;animation:bob 1.2s ease-in-out infinite}
+.splash-powered{color:#fdf5e6;font-size:1rem;letter-spacing:.4px;direction:ltr;
+  text-shadow:1px 1px 0 #5c3a1a;opacity:.95}
+.splash-powered b{color:#ffd166;font-weight:700}
+#loading{background:transparent;z-index:100}
 #loading .logo{font-size:3rem;margin-bottom:8px;animation:bob 1.2s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 #loading h1{color:#fdf5e6;font-size:1.6rem;margin-bottom:20px;text-shadow:2px 2px 0 #5c3a1a}
@@ -305,8 +311,14 @@ body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;
 </head>
 <body>
 
+<!-- SPLASH -->
+<div id="splash" class="screen active">
+  <div class="checker"></div>
+  <div class="splash-powered">powered by <b>whatsmusicbot</b></div>
+</div>
+
 <!-- LOADING -->
-<div id="loading" class="screen active">
+<div id="loading" class="screen">
   <div class="checker"></div>
   <div class="logo">🤔</div>
   <h1>ایموجیچی</h1>
@@ -1173,7 +1185,15 @@ function runLoading(ts){
     requestAnimationFrame(runLoading);
   }
 }
-requestAnimationFrame(runLoading);
+// اسپلش «powered by whatsmusicbot» (هم‌ظاهر با صفحهٔ لودینگ) و سپس لودینگ با fade
+setTimeout(()=>{
+  const sp = document.getElementById('splash');
+  if (sp) sp.classList.add('leaving');
+  setTimeout(()=>{
+    show('loading');
+    requestAnimationFrame(runLoading);
+  }, 450);
+}, 1300);
 
 /* =====================================================================
    WHEEL — cooldown 30 minutes
