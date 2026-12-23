@@ -136,14 +136,10 @@ body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;
 .confirm-actions .btn{flex:1;min-height:46px;font-size:1rem;border-radius:14px}
 
 /* ============ TUTORIAL (آموزش اولیه) ============ */
-.tutorial-modal{max-width:400px;border-color:#ffb300}
-.tut-body{padding:14px 18px 18px}
-.tut-lead{font-size:.95rem;color:#3b2410;line-height:1.9;margin-bottom:10px}
-.tut-list{list-style:none;display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
-.tut-list li{display:flex;gap:8px;align-items:flex-start;font-size:.88rem;color:#5c3a1a;
-  background:#fff;border:2px solid #ead7b6;border-radius:12px;padding:8px 12px;line-height:1.8}
-.tut-list li b{color:#2e7d32}
-.tut-example{background:#fff;border:2px dashed #ffb300;border-radius:14px;padding:12px 10px;text-align:center;margin-bottom:16px}
+.tutorial-modal{max-width:400px;border-color:#ffb300;max-height:92vh}
+.tut-body{padding:10px 16px 16px;overflow:visible}
+.tut-lead{font-size:.92rem;color:#3b2410;line-height:1.85;margin-bottom:10px}
+.tut-example{background:#fff;border:2px dashed #ffb300;border-radius:14px;padding:10px 10px;text-align:center;margin-bottom:12px}
 .tut-example .ex-label{font-size:.78rem;color:#8a5a00;font-weight:700;margin-bottom:6px}
 .tut-example .ex-emoji{display:flex;justify-content:center;align-items:center;gap:10px;direction:ltr;font-size:2.4rem;line-height:1.2;margin-bottom:6px}
 .tut-example .ex-arrow{font-size:1rem;color:#8a5a00;margin:2px 0}
@@ -330,6 +326,7 @@ body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;
   <p class="menu-sub">معماهای ایموجی را حل کن!</p>
   <div class="menu-actions">
     <button class="btn btn-green" id="btn-play" style="font-size:1.15rem;">🎮 شروع بازی</button>
+    <button class="btn btn-gold" id="btn-guide" style="font-size:1.05rem;">📖 راهنمای بازی</button>
   </div>
 </div>
 
@@ -487,12 +484,6 @@ body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;
       <p class="tut-lead">
         <b>ایموجی‌چی</b> یک بازی حدس کلمه است: چند ایموجی کنار هم، یک کلمه یا اسم فیلم فارسی را می‌سازند و شما باید آن را حدس بزنید.
       </p>
-      <ul class="tut-list">
-        <li><span>⌨️</span><span>از حروف پایین صفحه استفاده کن تا خانه‌ها پر شوند.</span></li>
-        <li><span>✅</span><span>وقتی همهٔ خانه‌ها پر شد، جواب خودکار بررسی می‌شود.</span></li>
-        <li><span>💡</span><span>اگر گیر کردی از دکمهٔ <b>راهنما</b> کمک بگیر.</span></li>
-        <li><span>⏱️</span><span>هر سوال یک تایمر دارد؛ قبل از تمام شدنش جواب بده.</span></li>
-      </ul>
       <div class="tut-example">
         <div class="ex-label">مثال</div>
         <div class="ex-emoji"><span>👣</span><span>🇨🇳</span></div>
@@ -1867,17 +1858,26 @@ document.getElementById('toggle-sound').addEventListener('click', function(){
 document.getElementById('toggle-motion').addEventListener('click', function(){
   state.reducedMotion = !state.reducedMotion; this.classList.toggle('on', state.reducedMotion); saveState();
 });
+let tutorialForStart = false;
 document.getElementById('btn-play').addEventListener('click', ()=>{
   if (!state.tutorialSeen){
+    tutorialForStart = true;
     openModal('tutorial-overlay');
   } else {
     startGame();
   }
 });
+document.getElementById('btn-guide').addEventListener('click', ()=>{
+  tutorialForStart = false;
+  openModal('tutorial-overlay');
+});
 document.getElementById('btn-tutorial-ok').addEventListener('click', ()=>{
   state.tutorialSeen = true; saveState();
   closeModal('tutorial-overlay');
-  startGame();
+  if (tutorialForStart){
+    tutorialForStart = false;
+    startGame();
+  }
 });
 
 let confirmOpenedAt = 0;
