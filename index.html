@@ -3,32 +3,576 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>مهلت به پایان رسید</title>
+<title>ریاضیچی</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;overflow:hidden}
-  body{
-    background:#000;
-    color:#f5f5f5;
-    font-family:Vazirmatn,Tahoma,Arial,sans-serif;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    text-align:center;
-    padding:24px;
-    user-select:none;-webkit-user-select:none;
-  }
-  .msg{max-width:520px;line-height:2;font-size:1.35rem;font-weight:600;
-    opacity:0;animation:fadeIn .9s ease forwards}
-  .msg .second{display:block;margin-top:10px;font-size:1.05rem;font-weight:400;color:#bdbdbd;
-    animation:fadeIn .9s ease .6s forwards;opacity:0}
-  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;
+  background:#2b1a0e url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%234a2c14' fill-opacity='0.35'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");
+  color:#3b2410;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+:root{--green:#4caf50;--green-d:#2e7d32;--red:#d32f2f;--wood:#8b5a2b;--gold:#ffb300}
+
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:12px;overflow:hidden}
+.screen.active{display:flex;animation:screenIn .38s cubic-bezier(.2,.8,.3,1)}
+@keyframes screenIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.hidden{display:none !important}
+
+/* splash */
+#splash{background:transparent;z-index:100;transition:opacity .45s ease}
+#splash.leaving{opacity:0}
+.splash-powered{color:#fdf5e6;font-size:1rem;direction:ltr;text-shadow:1px 1px 0 #5c3a1a}
+.splash-powered b{color:#ffd166}
+
+/* top */
+.checker{height:14px;width:100%;position:absolute;top:0;left:0;z-index:5;
+  background:repeating-linear-gradient(90deg,#d32f2f 0 18px,#fff 18px 36px)}
+.topbar{position:absolute;top:70px;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:8px 14px;z-index:10}
+.back-btn{width:44px;height:44px;border-radius:14px;border:1.5px solid rgba(255,255,255,.22);
+  background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
+  backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff}
+.back-btn svg{width:22px;height:22px;stroke:#fff;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.hud-box{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,rgba(255,215,64,.28),rgba(255,179,0,.14));
+  border:1.5px solid rgba(255,193,7,.35);color:#ffe082;padding:8px 14px;border-radius:14px;font-weight:700;font-size:.95rem;
+  backdrop-filter:blur(10px)}
+.lives{display:flex;gap:4px;font-size:1.05rem}
+.lives span.dead{opacity:.25;filter:grayscale(1)}
+.hud-box.sound-btn{cursor:pointer;font-family:inherit;transition:transform .12s ease}
+.hud-box.sound-btn:active{transform:scale(.88)}
+
+.menu-title{font-size:2.1rem;color:#fdf5e6;text-shadow:3px 3px 0 #5c3a1a;margin-bottom:4px}
+.menu-sub{color:#e0c9a6;font-size:.9rem;margin-bottom:24px}
+.menu-actions{display:flex;flex-direction:column;gap:14px;width:min(300px,80vw)}
+.btn{border:none;border-radius:16px;padding:14px 26px;font-family:inherit;font-size:1.08rem;font-weight:700;cursor:pointer;
+  box-shadow:0 5px 0 rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;transition:transform .12s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.btn-green{background:linear-gradient(180deg,#66bb6a,#43a047);color:#fff}
+.btn-gold{background:linear-gradient(180deg,#ffd54f,#ffb300);color:#4e2e00}
+.btn-red{background:linear-gradient(180deg,#ef5350,#d32f2f);color:#fff}
+
+/* overlay modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;display:none;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.overlay.closing{animation:overlayOut .24s ease-in forwards}
+@keyframes overlayOut{to{opacity:0}}
+.overlay.closing .modal{animation:popOut .24s ease-in forwards}
+@keyframes popOut{from{transform:scale(1);opacity:1}to{transform:scale(.9);opacity:0}}
+.modal{background:linear-gradient(160deg,#fff8e1,#f0dbb8);border:4px solid #8b5a2b;border-radius:22px;
+  box-shadow:0 12px 0 #4e2e00,0 20px 40px rgba(0,0,0,.5);width:100%;max-width:380px;max-height:92vh;
+  display:flex;flex-direction:column;overflow:hidden;animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-head{padding:14px 18px 10px;display:flex;align-items:center;justify-content:center;border-bottom:2px solid rgba(139,90,43,.2)}
+.modal-head h3{font-size:1.15rem;color:#4e2e00}
+.modal-body{padding:12px 16px 18px;overflow-y:auto}
+
+/* game */
+#game{padding:0;justify-content:flex-start}
+.game-scroll{position:absolute;top:126px;left:0;right:0;bottom:0;overflow-y:auto;overflow-x:hidden;padding:4px 12px 20px;
+  display:flex;flex-direction:column;align-items:center}
+.game-top{width:100%;max-width:460px;display:flex;flex-direction:column;align-items:center;margin-bottom:8px}
+.stage-badge{background:rgba(0,0,0,.5);color:#fff;padding:5px 16px;border-radius:20px;font-size:.85rem;font-weight:700}
+.timer-bar{width:100%;height:10px;background:rgba(0,0,0,.4);border-radius:5px;overflow:hidden;margin:8px 0 4px}
+#time-fill{height:100%;background:linear-gradient(90deg,#66bb6a,#4caf50,#2e7d32);border-radius:5px;transform-origin:right center;will-change:transform}
+#time-text{color:#fff;font-size:.8rem;font-weight:700;text-shadow:1px 1px 2px #000}
+
+.q-card{position:relative;width:100%;max-width:460px;background:linear-gradient(160deg,#fff8e1,#f0dbb8);border:3px solid #8b5a2b;
+  border-radius:18px;padding:18px 14px;margin-bottom:10px;box-shadow:0 5px 0 #5c3a1a;text-align:center}
+.q-topic{font-size:.72rem;font-weight:700;color:#8a5a00;margin-bottom:6px}
+.q-formula{direction:ltr;font-size:1.2rem;line-height:1.9;font-weight:700;color:#3b2410;font-family:"Cambria Math",Georgia,"Times New Roman",serif;
+  unicode-bidi:isolate;text-align:center;user-select:text;-webkit-user-select:text;overflow-x:auto}
+.q-formula sub{font-size:.7em}
+.q-formula sup{font-size:.7em}
+
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:460px;
+  transition:opacity .24s ease, transform .24s ease}
+.opts.fade{opacity:0;transform:translateY(10px);pointer-events:none}
+.opt{direction:ltr;unicode-bidi:plaintext;border:none;border-radius:14px;padding:14px 8px;font-family:Georgia,"Times New Roman",serif;font-size:1.25rem;font-weight:700;
+  background:linear-gradient(180deg,#fff8e1,#e8d5b5);border-bottom:4px solid #b08d5b;color:#4e2e00;cursor:pointer;
+  transition:transform .1s,background .2s,border-color .2s;min-height:56px}
+.opt:active{transform:translateY(2px);border-bottom-width:2px}
+.opt.correct{background:linear-gradient(180deg,#a5d6a7,#66bb6a);color:#fff;border-bottom-color:#2e7d32;
+  animation:popCorrect .5s cubic-bezier(.2,1.5,.4,1)}
+.opt.wrong{background:linear-gradient(180deg,#ef9a9a,#e57373);color:#fff;border-bottom-color:#b71c1c;
+  animation:shakeWrong .45s ease}
+.opt.reveal{animation:revealPop .55s ease}
+@keyframes popCorrect{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes revealPop{0%{transform:scale(1)}45%{transform:scale(1.10)}100%{transform:scale(1)}}
+@keyframes shakeWrong{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.opt:disabled{opacity:.55;pointer-events:none}
+.opt:disabled.correct,.opt:disabled.wrong{opacity:1}
+
+.feedback{margin-top:12px;min-height:26px;font-weight:700;font-size:1rem;text-align:center}
+.feedback.ok{color:#7dff8a}
+.feedback.no{color:#ff8a80}
+
+/* game over */
+.go-body{text-align:center;padding:24px 20px 22px}
+.go-body .go-emoji{font-size:3.4rem;margin-bottom:4px}
+.go-body h2{font-size:1.3rem;color:#4e2e00;margin-bottom:12px}
+.go-score-box{background:linear-gradient(160deg,#fff3c4,#ffe082);border:3px solid #ffb300;border-radius:18px;padding:12px 10px 10px;margin-bottom:14px;
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.6),0 4px 0 #d18f00}
+.go-score-box .score-label{font-size:.85rem;color:#8a5a00;font-weight:700}
+.go-score-box .score-value{font-size:2.6rem;font-weight:800;color:#7a4600;line-height:1.15}
+.go-stats{display:flex;flex-direction:column;gap:8px;margin:0 0 16px;text-align:right}
+.go-stat{display:flex;justify-content:space-between;background:#fff;border:2px solid #d7b98a;border-radius:12px;padding:9px 14px;font-size:.93rem}
+.go-stat .label{color:#6d4c1e;font-weight:600}
+.go-stat .value{color:#2e7d32;font-weight:700}
+.go-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.go-actions .btn{flex:1;min-width:120px}
+
+@media (max-width:380px){
+  .q-formula{font-size:1.05rem}
+  .opt{font-size:1.05rem;padding:12px 6px}
+  .game-scroll{top:120px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}}
 </style>
 </head>
 <body>
-  <p class="msg">
-    مهلت شرکت در بازی به پایان رسید
-    <span class="second">به‌زودی بازی‌های بیشتر خواهیم داشت</span>
-  </p>
+
+<!-- SPLASH -->
+<div id="splash" class="screen active">
+  <div class="checker"></div>
+  <div class="splash-powered">powered by <b>whatsmusicbot</b></div>
+</div>
+
+<!-- MENU -->
+<div id="menu" class="screen">
+  <div class="checker"></div>
+  <div class="topbar">
+    <div class="hud-box">🏆 بهترین امتیاز: <span id="menu-last">۰</span></div>
+    <button class="hud-box sound-btn" id="btn-sound">🔊 <span id="menu-sound">روشن</span></button>
+  </div>
+  <div style="font-size:4.2rem;margin-bottom:6px">🧮</div>
+  <h1 class="menu-title">ریاضیچی</h1>
+  <p class="menu-sub">۳ جان، سوال‌های حرفه‌ای، بدون شانس!</p>
+  <div class="menu-actions">
+    <button class="btn btn-green" id="btn-play">🚀 شروع بازی</button>
+    <button class="btn btn-gold" id="btn-guide">📖 راهنمای بازی</button>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="game" class="screen">
+  <div class="checker"></div>
+  <div class="topbar">
+    <div class="hud-box">⭐ <span id="game-score">۰</span></div>
+    <div class="hud-box"><span class="lives" id="lives">❤️❤️❤️</span></div>
+    <button class="back-btn" id="btn-back" aria-label="بازگشت">
+      <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+  </div>
+
+  <div class="game-scroll">
+    <div class="game-top">
+      <span class="stage-badge" id="stage-badge">سوال ۱</span>
+      <div class="timer-bar"><div id="time-fill"></div></div>
+      <div id="time-text">۱۰ ثانیه</div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-topic" id="q-topic"></div>
+      <div class="q-formula" id="q-formula"></div>
+    </div>
+
+    <div class="opts" id="opts"></div>
+
+    <div class="feedback" id="feedback"></div>
+  </div>
+</div>
+
+<!-- GUIDE -->
+<div class="overlay" id="guide-overlay">
+  <div class="modal">
+    <div class="modal-head"><h3>📖 راهنمای بازی</h3></div>
+    <div class="modal-body" style="color:#3b2410;line-height:1.9;font-size:.93rem">
+      <p>یک سوال ریاضی سطح المپیاد/دانشگاهی می‌بینی و ۴ گزینه داری.</p>
+      <p style="margin-top:8px">⏱️ هر سوال ۱۰ ثانیه وقت دارد. جواب درست: امتیاز بیشتر با هر ثانیه باقی‌مانده.</p>
+      <p style="margin-top:8px">❤️ اشتباه یا تمام شدن زمان = از دست دادن یک جان. با سه جان، بیشترین امتیاز را جمع کن.</p>
+      <p style="margin-top:8px">موضوع‌ها: حد، مشتق، انتگرال، سری، ترکیبیات، احتمال، نظریه اعداد، ماتریس، اعداد مختلط، مثلثات و...</p>
+      <button class="btn btn-green" id="guide-ok" style="width:100%;margin-top:14px">فهمیدم</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME OVER -->
+<div class="overlay" id="gameover-overlay">
+  <div class="modal">
+    <div class="go-body">
+      <div class="go-emoji" id="go-emoji">🏁</div>
+      <h2 id="go-title">بازی تمام شد!</h2>
+      <div class="go-score-box">
+        <div class="score-label">⭐ امتیاز این دور</div>
+        <div class="score-value" id="go-score">۰</div>
+      </div>
+      <div class="go-stats">
+        <div class="go-stat"><span class="label">✅ پاسخ درست</span><span class="value" id="go-correct">۰</span></div>
+      </div>
+      <div class="go-actions">
+        <button class="btn btn-green" id="btn-restart">🔄 شروع دوباره</button>
+        <button class="btn btn-gold" id="btn-menu">🏠 منو</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM EXIT -->
+<div class="overlay" id="confirm-overlay">
+  <div class="modal" style="max-width:320px">
+    <div class="modal-body" style="text-align:center;padding:22px 18px 20px">
+      <div style="font-size:2.4rem;margin-bottom:6px">🚪</div>
+      <h3 style="color:#4e2e00;font-size:1.08rem;margin-bottom:16px">آیا قصد خروج از بازی دارید؟</h3>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-red" id="btn-confirm-yes" style="flex:1;font-size:1rem">بله</button>
+        <button class="btn btn-green" id="btn-confirm-no" style="flex:1;font-size:1rem">خیر</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const R = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const pick = a => a[Math.floor(Math.random()*a.length)];
+function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a||1; }
+function frac(n,d){ if(d<0){n=-n;d=-d;} const g=gcd(n,d); n/=g; d/=g; return d===1 ? String(n) : (n+'/'+d); }
+function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+// پارسی‌ها را جدا (bdi) می‌کند تا در چیدمان چپ‌به‌راست بهم نریزند
+function bdi(html){
+  return String(html).replace(/[\u0600-\u06FF][\u0600-\u06FF\u200c\s\u060C\u061B\u061F]*/g, m => '<bdi>'+m+'</bdi>');
+}
+function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ================= options builder ================= */
+function parseFrac(s){
+  const m = /^(-?\d+)(?:\/(\d+))?$/.exec(String(s).trim());
+  if (!m) return null;
+  return [parseInt(m[1],10), m[2] ? parseInt(m[2],10) : 1];
+}
+function options(ans, wrongs){
+  const out = [String(ans)];
+  const add = w => {
+    if (w === null || w === undefined || w === '') return;
+    const v = String(w);
+    if (!out.includes(v)) out.push(v);
+  };
+  for (const w of (wrongs || [])){ add(w); if (out.length >= 4) break; }
+
+  // اگر گزینه‌ها به ۴ نرسید، از خود جواب عددی گزینه‌های نزدیک بساز
+  if (out.length < 4){
+    const f = parseFrac(ans);
+    if (f){
+      const [n, d] = f;
+      const cands = [
+        frac(n+1, d), frac(n-1, d), frac(n, d+1), frac(n+2, d), frac(n-2, d),
+        frac(n+1, d+1), frac(n-1, d+1), frac(n*2, d), frac(n, Math.max(1, d-1))
+      ];
+      for (const c of cands){ add(c); if (out.length >= 4) break; }
+    }
+  }
+  // آخرین راه: گزینه‌های نمایشی
+  const fillers = ['none', 'undefined', '∞', '0'];
+  for (const f of fillers){ add(f); if (out.length >= 4) break; }
+
+  return shuffle(out.slice(0,4));
+}
+
+/* ================= problem generators ================= */
+/* هر تابع: { q: html, a: answer, w: [wrong...] , topic } */
+
+/* ================= بانک ۱۰۰ سوال سطح حرفه‌ای ================= */
+const BANK = [{"topic": "حد", "q": "lim<sub>n→∞</sub> &nbsp;(7n³ + 3n² + 9) / (9n³ + 5n)", "a": "7/9", "w": ["9/7", "8/9", "7/10", "0"]}, {"topic": "سری و مجموع", "q": "Σ<sub>k=1</sub><sup>20</sup> k² = ?", "a": "2870", "w": ["400", "420", "2910", "2869"]}, {"topic": "انتگرال", "q": "∫<sub>0</sub><sup>1</sup> (2x² + 2x + 4) dx = ?", "a": "17/3", "w": ["8", "35/6", "11/2", "17/3"]}, {"topic": "مشتق", "q": "f(x) = x<sup>4</sup> e<sup>x</sup> ; f′(1) = ?", "a": "(5)e", "w": ["4e", "(5)e²", "5", "(4e)²"]}, {"topic": "ماتریس", "q": "det [ [0, 1, 2], [-2, 0, -2], [2, -2, 0] ] = ?", "a": "4", "w": ["6", "-4", "2", "8"]}, {"topic": "اعداد مختلط", "q": "i<sup>2096</sup> = ?", "a": "1", "w": ["i", "-1", "-i"]}, {"topic": "نظریه اعداد", "q": "4<sup>66</sup> mod 11 = ?", "a": "4", "w": ["5", "3", "6", "0"]}, {"topic": "نظریه اعداد", "q": "φ(18) = ?  <sub>(18 = 3²·2)</sub>", "a": "6", "w": ["17", "12", "9", "3"]}, {"topic": "نظریه اعداد", "q": "Number of divisors of 784 = ?", "a": "15", "w": ["8", "17", "18", "14"]}, {"topic": "ترکیبیات", "q": "C(12, 3) = ?", "a": "220", "w": ["660", "232", "217", "55"]}, {"topic": "ترکیبیات", "q": "!7 (derangements) = ?", "a": "1854", "w": ["2781", "1861", "1852", "3708"]}, {"topic": "احتمال", "q": "X ~ Binomial(n=18, p=4/5); E[X] = ?", "a": "72/5", "w": ["18/5", "18/5", "18", "77/5"]}, {"topic": "سری", "q": "Σ<sub>n=1</sub><sup>∞</sup> (−1)<sup>n−1</sup>/n = ?", "a": "ln 2", "w": ["1", "1/2", "π/4", "0"]}, {"topic": "دنباله", "q": "F<sub>28</sub> (Fibonacci, F₁=F₂=1) = ?", "a": "317811", "w": ["832040", "0", "317824", "508498"]}, {"topic": "لگاریتم", "q": "log<sub>2</sub> (2<sup>3</sup>)<sup>3</sup> = ?", "a": "9", "w": ["6", "11", "10", "8"]}, {"topic": "مثلثات", "q": "cos(5π/6) = ?", "a": "−√3/2", "w": ["√3/2", "−1/2", "1/2"]}, {"topic": "نظریه اعداد", "q": "4x ≡ 1 (mod 11) ; x = ? (smallest positive)", "a": "3", "w": ["8", "4", "5", "10", "4"]}, {"topic": "چندجمله‌ای", "q": "Remainder when x<sup>4</sup> − 3x<sup>2</sup> + 4 is divided by (x − 2) = ?", "a": "8", "w": ["10", "6", "12", "16"]}, {"topic": "ماتریس", "q": "Eigenvalues of [ [2, 5], [5, 2] ] = ?", "a": "-3, 7", "w": ["2, 5", "7, 10", "-2, 2", "7, 3"]}, {"topic": "انتگرال", "q": "∫<sub>0</sub><sup>ln 4</sup> e<sup>2x</sup> dx = ?", "a": "15/2", "w": ["15", "8", "5", "7"]}, {"topic": "حد", "q": "lim<sub>x→0</sub> sin(7x) / sin(5x) = ?", "a": "7/5", "w": ["5/7", "1", "0", "35/12"]}, {"topic": "شمارش", "q": "How many numbers in {1, ..., 100} are divisible by 4 or 7?", "a": "36", "w": ["39", "38", "35", "25"]}, {"topic": "نظریه اعداد", "q": "How many trailing zeros does 250! have?", "a": "62", "w": ["61", "63", "50", "64"]}, {"topic": "ماتریس", "q": "A = [ [3, 2], [3, 5] ] ; det(A⁻¹) = ?", "a": "1/9", "w": ["9", "1/10", "-1/9", "1/10"]}, {"topic": "حد", "q": "lim<sub>n→∞</sub> &nbsp;(7n³ + 9n² + 6) / (5n³ + 6n)", "a": "7/5", "w": ["5/7", "8/5", "7/6", "0"]}, {"topic": "سری و مجموع", "q": "Σ<sub>k=1</sub><sup>25</sup> k² = ?", "a": "5525", "w": ["625", "650", "5575", "5524"]}, {"topic": "انتگرال", "q": "∫<sub>0</sub><sup>1</sup> (2x² + 2x + 1) dx = ?", "a": "8/3", "w": ["5", "17/6", "5/2", "8/3"]}, {"topic": "مشتق", "q": "f(x) = x<sup>3</sup> e<sup>x</sup> ; f′(1) = ?", "a": "(4)e", "w": ["3e", "(4)e²", "4", "(3e)²"]}, {"topic": "ماتریس", "q": "det [ [1, 2, 1], [-2, 2, -2], [3, 2, -1] ] = ?", "a": "-24", "w": ["-22", "24", "-26", "-20"]}, {"topic": "اعداد مختلط", "q": "i<sup>2082</sup> = ?", "a": "-1", "w": ["1", "i", "-i"]}, {"topic": "نظریه اعداد", "q": "4<sup>65</sup> mod 9 = ?", "a": "7", "w": ["8", "6", "0", "0"]}, {"topic": "نظریه اعداد", "q": "φ(28) = ?  <sub>(28 = 2²·7)</sub>", "a": "12", "w": ["27", "14", "14", "10"]}, {"topic": "نظریه اعداد", "q": "Number of divisors of 160 = ?", "a": "12", "w": ["5", "14", "14", "11"]}, {"topic": "ترکیبیات", "q": "C(9, 4) = ?", "a": "126", "w": ["504", "135", "122", "25"]}, {"topic": "ترکیبیات", "q": "!4 (derangements) = ?", "a": "9", "w": ["14", "13", "7", "18"]}, {"topic": "احتمال", "q": "X ~ Binomial(n=23, p=3/5); E[X] = ?", "a": "69/5", "w": ["46/5", "23/5", "23", "74/5"]}, {"topic": "سری", "q": "Σ<sub>n=1</sub><sup>∞</sup> n/2<sup>n</sup> = ?", "a": "2", "w": ["1", "3/2", "4", "∞"]}, {"topic": "دنباله", "q": "F<sub>24</sub> (Fibonacci, F₁=F₂=1) = ?", "a": "46368", "w": ["121393", "0", "46381", "74189"]}, {"topic": "لگاریتم", "q": "log<sub>3</sub> (3<sup>3</sup>)<sup>2</sup> = ?", "a": "6", "w": ["5", "8", "7", "5"]}, {"topic": "مثلثات", "q": "tan(2π/3) = ?", "a": "−√3", "w": ["√3", "−√3/3", "−1"]}, {"topic": "نظریه اعداد", "q": "9x ≡ 1 (mod 13) ; x = ? (smallest positive)", "a": "3", "w": ["10", "4", "5", "12", "9"]}, {"topic": "چندجمله‌ای", "q": "Remainder when x<sup>3</sup> − 3x<sup>2</sup> + 3 is divided by (x − 2) = ?", "a": "-1", "w": ["1", "-3", "2", "-2"]}, {"topic": "ماتریس", "q": "Eigenvalues of [ [4, 2], [2, 4] ] = ?", "a": "2, 6", "w": ["4, 2", "6, 8", "-4, 4", "6, -2"]}, {"topic": "انتگرال", "q": "∫<sub>0</sub><sup>ln 3</sup> e<sup>3x</sup> dx = ?", "a": "26/3", "w": ["26", "9", "13/2", "25/3"]}, {"topic": "حد", "q": "lim<sub>x→0</sub> sin(x) / sin(7x) = ?", "a": "1/7", "w": ["7", "1", "0", "7/8"]}, {"topic": "شمارش", "q": "How many numbers in {1, ..., 60} are divisible by 3 or 6?", "a": "20", "w": ["30", "22", "19", "20"]}, {"topic": "نظریه اعداد", "q": "How many trailing zeros does 200! have?", "a": "49", "w": ["48", "50", "40", "51"]}, {"topic": "ماتریس", "q": "A = [ [4, 1], [1, 2] ] ; det(A⁻¹) = ?", "a": "1/7", "w": ["7", "1/8", "-1/7", "1/8"]}, {"topic": "حد", "q": "lim<sub>n→∞</sub> &nbsp;(5n³ + 6n² + 7) / (6n³ + 3n)", "a": "5/6", "w": ["6/5", "1", "5/7", "0"]}, {"topic": "سری و مجموع", "q": "Σ<sub>k=1</sub><sup>9</sup> k² = ?", "a": "285", "w": ["81", "90", "303", "284"]}, {"topic": "انتگرال", "q": "∫<sub>0</sub><sup>1</sup> (5x² + 2x + 5) dx = ?", "a": "23/3", "w": ["12", "47/6", "15/2", "49/6"]}, {"topic": "مشتق", "q": "f(x) = x<sup>7</sup> e<sup>x</sup> ; f′(1) = ?", "a": "(8)e", "w": ["7e", "(8)e²", "8", "(7e)²"]}, {"topic": "ماتریس", "q": "det [ [3, 0, -1], [-1, 1, 3], [1, 2, 2] ] = ?", "a": "-9", "w": ["-7", "9", "-11", "-5"]}, {"topic": "اعداد مختلط", "q": "i<sup>2061</sup> = ?", "a": "i", "w": ["1", "-1", "-i"]}, {"topic": "نظریه اعداد", "q": "4<sup>60</sup> mod 7 = ?", "a": "1", "w": ["2", "0", "3", "0"]}, {"topic": "نظریه اعداد", "q": "φ(63) = ?  <sub>(63 = 3²·7)</sub>", "a": "36", "w": ["62", "42", "39", "33"]}, {"topic": "نظریه اعداد", "q": "Number of divisors of 1215 = ?", "a": "12", "w": ["5", "14", "14", "11"]}, {"topic": "ترکیبیات", "q": "C(10, 3) = ?", "a": "120", "w": ["360", "130", "117", "30"]}, {"topic": "ترکیبیات", "q": "!5 (derangements) = ?", "a": "44", "w": ["66", "49", "42", "88"]}, {"topic": "احتمال", "q": "X ~ Binomial(n=21, p=1/5); E[X] = ?", "a": "21/5", "w": ["84/5", "21/5", "21", "26/5"]}, {"topic": "سری", "q": "Σ<sub>n=1</sub><sup>∞</sup> 1/(n(n+1)) = ?", "a": "1", "w": ["2", "1/2", "3/2", "∞"]}, {"topic": "دنباله", "q": "F<sub>23</sub> (Fibonacci, F₁=F₂=1) = ?", "a": "28657", "w": ["75025", "0", "28670", "45851"]}, {"topic": "لگاریتم", "q": "log<sub>2</sub> (2<sup>5</sup>)<sup>3</sup> = ?", "a": "15", "w": ["8", "17", "16", "14"]}, {"topic": "مثلثات", "q": "sin(π/4) = ?", "a": "√2/2", "w": ["1/2", "√3/2", "1"]}, {"topic": "نظریه اعداد", "q": "4x ≡ 1 (mod 7) ; x = ? (smallest positive)", "a": "2", "w": ["5", "3", "4", "6", "4"]}, {"topic": "چندجمله‌ای", "q": "Remainder when x<sup>3</sup> − 3x<sup>2</sup> + 2 is divided by (x − 2) = ?", "a": "-2", "w": ["0", "-4", "1", "-4"]}, {"topic": "ماتریس", "q": "Eigenvalues of [ [6, 5], [5, 6] ] = ?", "a": "1, 11", "w": ["6, 5", "11, 30", "-6, 6", "11, -1"]}, {"topic": "انتگرال", "q": "∫<sub>0</sub><sup>ln 2</sup> e<sup>3x</sup> dx = ?", "a": "7/3", "w": ["7", "8/3", "7/4", "2"]}, {"topic": "حد", "q": "lim<sub>x→0</sub> sin(4x) / sin(x) = ?", "a": "4", "w": ["1/4", "1", "0", "4/5"]}, {"topic": "شمارش", "q": "How many numbers in {1, ..., 150} are divisible by 4 or 5?", "a": "60", "w": ["67", "62", "59", "37"]}, {"topic": "نظریه اعداد", "q": "How many trailing zeros does 50! have?", "a": "12", "w": ["11", "13", "10", "14"]}, {"topic": "ماتریس", "q": "A = [ [3, 3], [1, 4] ] ; det(A⁻¹) = ?", "a": "1/9", "w": ["9", "1/10", "-1/9", "1/10"]}, {"topic": "حد", "q": "lim<sub>n→∞</sub> &nbsp;(6n³ + 7n² + 1) / (2n³ + 9n)", "a": "3", "w": ["1/3", "7/2", "2", "0"]}, {"topic": "سری و مجموع", "q": "Σ<sub>k=1</sub><sup>16</sup> k² = ?", "a": "1496", "w": ["256", "272", "1528", "1495"]}, {"topic": "انتگرال", "q": "∫<sub>0</sub><sup>1</sup> (2x² + 4x + 3) dx = ?", "a": "17/3", "w": ["9", "35/6", "11/2", "16/3"]}, {"topic": "مشتق", "q": "f(x) = x<sup>2</sup> e<sup>x</sup> ; f′(1) = ?", "a": "(3)e", "w": ["2e", "(3)e²", "3", "(2e)²"]}, {"topic": "ماتریس", "q": "det [ [3, 1, 2], [3, -3, 0], [-2, 2, 2] ] = ?", "a": "-24", "w": ["-22", "24", "-26", "-20"]}, {"topic": "اعداد مختلط", "q": "i<sup>2085</sup> = ?", "a": "i", "w": ["1", "-1", "-i"]}, {"topic": "نظریه اعداد", "q": "5<sup>63</sup> mod 7 = ?", "a": "6", "w": ["0", "5", "1", "0"]}, {"topic": "نظریه اعداد", "q": "φ(50) = ?  <sub>(50 = 5²·2)</sub>", "a": "20", "w": ["49", "40", "25", "15"]}, {"topic": "نظریه اعداد", "q": "Number of divisors of 3969 = ?", "a": "15", "w": ["8", "17", "18", "14"]}, {"topic": "ترکیبیات", "q": "C(15, 4) = ?", "a": "1365", "w": ["5460", "1380", "1361", "273"]}, {"topic": "ترکیبیات", "q": "!6 (derangements) = ?", "a": "265", "w": ["398", "271", "263", "530"]}, {"topic": "احتمال", "q": "X ~ Binomial(n=30, p=4/5); E[X] = ?", "a": "24", "w": ["6", "6", "30", "25"]}, {"topic": "سری", "q": "Σ<sub>n=0</sub><sup>∞</sup> (1/3)<sup>n</sup> = ?", "a": "3/2", "w": ["2", "3", "1", "9/4"]}, {"topic": "دنباله", "q": "F<sub>21</sub> (Fibonacci, F₁=F₂=1) = ?", "a": "10946", "w": ["28657", "0", "10959", "17514"]}, {"topic": "لگاریتم", "q": "log<sub>5</sub> (5<sup>3</sup>)<sup>3</sup> = ?", "a": "9", "w": ["6", "11", "10", "8"]}, {"topic": "مثلثات", "q": "sin(π/6) = ?", "a": "1/2", "w": ["√3/2", "1", "√2/2"]}, {"topic": "نظریه اعداد", "q": "5x ≡ 1 (mod 7) ; x = ? (smallest positive)", "a": "3", "w": ["4", "4", "5", "6", "5"]}, {"topic": "چندجمله‌ای", "q": "Remainder when x<sup>4</sup> − 3x<sup>2</sup> + 5 is divided by (x − 2) = ?", "a": "9", "w": ["11", "7", "13", "18"]}, {"topic": "ماتریس", "q": "Eigenvalues of [ [1, 5], [5, 1] ] = ?", "a": "-4, 6", "w": ["1, 5", "6, 5", "-1, 1", "6, 4"]}, {"topic": "انتگرال", "q": "∫<sub>0</sub><sup>ln 2</sup> e<sup>2x</sup> dx = ?", "a": "3/2", "w": ["3", "2", "1", "1"]}, {"topic": "حد", "q": "lim<sub>x→0</sub> sin(3x) / sin(6x) = ?", "a": "1/2", "w": ["2", "1", "0", "2"]}, {"topic": "شمارش", "q": "How many numbers in {1, ..., 120} are divisible by 3 or 6?", "a": "40", "w": ["60", "42", "39", "40"]}, {"topic": "نظریه اعداد", "q": "How many trailing zeros does 100! have?", "a": "24", "w": ["23", "25", "20", "26"]}, {"topic": "ماتریس", "q": "A = [ [2, 1], [2, 5] ] ; det(A⁻¹) = ?", "a": "1/8", "w": ["8", "1/9", "-1/8", "1/9"]}, {"topic": "حد", "q": "lim<sub>n→∞</sub> &nbsp;(9n³ + 8n² + 9) / (5n³ + 9n)", "a": "9/5", "w": ["5/9", "2", "3/2", "0"]}, {"topic": "سری و مجموع", "q": "Σ<sub>k=1</sub><sup>21</sup> k² = ?", "a": "3311", "w": ["441", "462", "3353", "3310"]}, {"topic": "انتگرال", "q": "∫<sub>0</sub><sup>1</sup> (3x² + 12x + 3) dx = ?", "a": "10", "w": ["18", "61/6", "59/6", "17/2"]}];
+
+/* ================= state ================= */
+const LS_KEY = 'math-chi-v1';
+let save = (()=>{ try { return JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch(e){ return {}; } })();
+const state = Object.assign({ best: 0, sound: true, seenGuide: false }, save);
+function persist(){ try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){} }
+
+const QUESTION_TIME = 10;
+let gameActive = false, score = 0, correct = 0, lives = 3, qNumber = 0;
+let current = null, questionStart = 0, rafTimer = null, locked = false;
+let guideForStart = false;
+let barFrom = 0;   // سطح نوار زمان از دور قبلی
+let qQueue = [];   // صف سوال‌های دور جاری (بدون تکرار)
+
+/* ================= sound ================= */
+let AC = null;
+function ac(){
+  if (!state.sound) return null;
+  if (!AC){ try { AC = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){ AC = null; } }
+  if (AC && AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tone(f, dur, type, vol, when, to){
+  const a = ac(); if (!a) return;
+  try {
+    const t = a.currentTime + (when||0);
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(f, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol||0.06, t+0.014);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(t); o.stop(t+dur+0.04);
+  } catch(e){}
+}
+const sfx = {
+  click(){ tone(780,.05,'sine',.05); tone(1500,.02,'square',.012); },
+  start(){ tone(392,.12,'triangle',.055); tone(523.25,.16,'triangle',.055,.09); tone(659.25,.18,'sine',.04,.18); },
+  ok(){ [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>{
+          tone(f,.24,'sine',.075,i*.075); tone(f*2,.12,'triangle',.02,i*.075);
+        }); },
+  no(){ tone(440,.10,'square',.055,0,330); tone(330,.14,'square',.05,.10,247); tone(392,.10,'triangle',.05,0,262); tone(160,.16,'triangle',.05,.02); },
+  timeup(){ tone(523.25,.14,'triangle',.055,0); tone(392,.14,'triangle',.055,.13); tone(293.66,.24,'triangle',.06,.26,220); },
+  over(){ [392,329.63,261.63,196].forEach((f,i)=> tone(f,.32,'triangle',.07,i*.15)); },
+  tick(){ tone(1150,.04,'sine',.03); }
+};
+
+/* ================= screens / modals ================= */
+function show(id){
+  $$('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  void el.offsetWidth;
+  el.classList.add('active');
+}
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function closeModalAnimated(id, cb){
+  const el = document.getElementById(id);
+  if (!el.classList.contains('open')) { if(cb) cb(); return; }
+  el.classList.add('closing');
+  setTimeout(()=>{ el.classList.remove('open'); el.classList.remove('closing'); if(cb) cb(); }, 240);
+}
+
+/* ================= splash → menu ================= */
+setTimeout(()=>{
+  const sp = document.getElementById('splash');
+  sp.classList.add('leaving');
+  setTimeout(()=>{ show('menu'); $('#menu-last').textContent = fa(state.best || 0); }, 450);
+}, 1200);
+
+/* ================= game ================= */
+function startGame(){
+  gameActive = true; score = 0; correct = 0; lives = 3; qNumber = 0; locked = false;
+  barFrom = 0;
+  qQueue = shuffle(BANK.slice());
+  $('#game-score').textContent = fa(0);
+  renderLives();
+  closeModal('gameover-overlay');
+  closeModal('confirm-overlay');
+  show('game');
+  sfx.start();
+  nextQuestion();
+}
+function renderLives(){
+  $('#lives').innerHTML = [0,1,2].map(i => `<span class="${i<lives?'':'dead'}">❤️</span>`).join('');
+}
+
+function nextQuestion(){
+  cancelAnimationFrame(rafTimer);
+  if (!gameActive) return;
+  locked = false;
+  qNumber++;
+  $('#stage-badge').textContent = 'سوال ' + fa(qNumber);
+  const fb = $('#feedback'); fb.textContent=''; fb.className='feedback';
+
+  const box = $('#opts');
+  box.classList.add('fade');               // گزینه‌ها با fade می‌رن
+  const fill = $('#time-fill');
+  fill.style.transition = 'none';
+  fill.style.transform = `scaleX(${Math.max(0, Math.min(1, barFrom))})`;
+  fill.style.background = 'linear-gradient(90deg,#66bb6a,#4caf50,#2e7d32)';
+  $('#time-text').textContent = fa(QUESTION_TIME) + ' ثانیه';
+
+  setTimeout(()=>{
+    if (!gameActive) return;
+
+    if (!qQueue.length) qQueue = shuffle(BANK.slice());
+    const g = qQueue.pop();
+    const opts = options(g.a, g.w);
+    current = { ans: g.a, opts };
+
+    $('#q-topic').textContent = 'موضوع: ' + g.topic;
+    $('#q-formula').innerHTML = bdi(g.q);
+
+    box.innerHTML = '';
+    opts.forEach(o=>{
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.innerHTML = bdi(esc(o));
+      b.addEventListener('click', ()=> answer(b, o));
+      box.appendChild(b);
+    });
+    void box.offsetWidth;
+    box.classList.remove('fade');          // و با fade میان
+
+    // نوار زمان با انیمیشن پر می‌شود
+    void fill.offsetWidth;
+    fill.style.transition = 'transform .8s cubic-bezier(.2,.8,.3,1)';
+    fill.style.transform = 'scaleX(1)';
+
+    setTimeout(()=>{
+      if (!gameActive) return;
+      fill.style.transition = 'none';
+      questionStart = performance.now();
+      startTimer();
+    }, 820);
+  }, 240);
+}
+
+function startTimer(){
+  const fill = $('#time-fill'), txt = $('#time-text');
+  let lastSec = -1;
+  const tick = () => {
+    if (!gameActive || locked) return;
+    const elapsed = (performance.now() - questionStart)/1000;
+    const fracLeft = Math.max(0, 1 - elapsed/QUESTION_TIME);
+    fill.style.transform = `scaleX(${fracLeft})`;
+    const secs = Math.max(0, Math.ceil(QUESTION_TIME - elapsed));
+    if (secs !== lastSec){
+      lastSec = secs;
+      txt.textContent = fa(secs) + ' ثانیه';
+      if (secs > 0 && secs <= 5) sfx.tick();
+    }
+    fill.style.background = fracLeft > .5 ? 'linear-gradient(90deg,#66bb6a,#4caf50,#2e7d32)'
+      : fracLeft > .25 ? 'linear-gradient(90deg,#ffd54f,#ffb300,#ff8f00)'
+      : 'linear-gradient(90deg,#ef5350,#d32f2f,#b71c1c)';
+    if (elapsed >= QUESTION_TIME){ timeUp(); return; }
+    rafTimer = requestAnimationFrame(tick);
+  };
+  rafTimer = requestAnimationFrame(tick);
+}
+
+function revealCorrect(){
+  $$('#opts .opt').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === current.ans){ b.classList.add('correct'); b.classList.add('reveal'); }
+  });
+}
+function timeUp(){
+  if (locked) return;
+  locked = true;
+  barFrom = 0;
+  cancelAnimationFrame(rafTimer);
+  revealCorrect();
+  sfx.timeup();
+  loseLife('⏰ زمان تمام شد!');
+}
+function answer(btn, val){
+  if (locked || !gameActive) return;
+  locked = true;
+  cancelAnimationFrame(rafTimer);
+  $$('#opts .opt').forEach(b => b.disabled = true);
+  const elapsed = (performance.now() - questionStart)/1000;
+  barFrom = Math.max(0, 1 - elapsed/QUESTION_TIME);
+
+  if (val === current.ans){
+    btn.classList.add('correct');
+    const timeBonus = Math.round(Math.max(0, QUESTION_TIME - elapsed) * 4);
+    const gain = 50 + timeBonus + Math.min(qNumber, 10) * 5;
+    score += gain; correct++;
+    $('#game-score').textContent = fa(score);
+    const fb = $('#feedback');
+    fb.className = 'feedback ok';
+    fb.textContent = `✅ آفرین! +${fa(gain)} امتیاز`;
+    sfx.ok();
+    setTimeout(()=>{ if (gameActive) nextQuestion(); }, 950);
+  } else {
+    btn.classList.add('wrong');
+    $$('#opts .opt').forEach(b => {
+      if (b.textContent === current.ans){ b.classList.add('correct'); b.classList.add('reveal'); }
+    });
+    sfx.no();
+    loseLife('❌ اشتباه بود!');
+  }
+}
+function loseLife(prefix){
+  lives--;
+  renderLives();
+  const fb = $('#feedback');
+  fb.className = 'feedback no';
+  fb.textContent = prefix + ' جواب درست: ' + current.ans;
+  if (lives <= 0){
+    gameActive = false;
+    setTimeout(endGame, 1300);
+  } else {
+    setTimeout(()=>{ if (gameActive) nextQuestion(); }, 1800);
+  }
+}
+
+function endGame(){
+  cancelAnimationFrame(rafTimer);
+  if (score > (state.best || 0)) state.best = score;
+  persist();
+  $('#go-score').textContent = fa(score);
+  $('#go-correct').textContent = fa(correct);
+  $('#menu-last').textContent = fa(state.best || 0);
+  sfx.over();
+  openModal('gameover-overlay');
+}
+
+/* ================= wiring ================= */
+$('#btn-play').addEventListener('click', ()=>{
+  sfx.click();
+  if (!state.seenGuide){
+    guideForStart = true;
+    openModal('guide-overlay');
+  } else {
+    startGame();
+  }
+});
+$('#btn-guide').addEventListener('click', ()=>{
+  sfx.click();
+  guideForStart = false;
+  openModal('guide-overlay');
+});
+$('#guide-ok').addEventListener('click', ()=>{
+  sfx.click();
+  state.seenGuide = true; persist();
+  closeModal('guide-overlay');
+  if (guideForStart){ guideForStart = false; startGame(); }
+});
+
+$('#btn-back').addEventListener('click', ()=>{
+  sfx.click();
+  if (!gameActive){ show('menu'); return; }
+  openModal('confirm-overlay');
+});
+function resolveConfirm(exit){
+  const el = document.getElementById('confirm-overlay');
+  if (!el.classList.contains('open')) return;
+  if (exit){
+    el.classList.remove('open');
+    if (gameActive) endGame(); else show('menu');
+  } else {
+    closeModalAnimated('confirm-overlay');
+  }
+}
+$('#btn-confirm-yes').addEventListener('click', ()=>{ sfx.click(); resolveConfirm(true); });
+$('#btn-confirm-no').addEventListener('click', ()=>{ sfx.click(); resolveConfirm(false); });
+$('#confirm-overlay').addEventListener('click', e=>{
+  if (e.target === e.currentTarget){ sfx.click(); resolveConfirm(false); }
+});
+
+$('#btn-restart').addEventListener('click', ()=>{ sfx.click(); closeModal('gameover-overlay'); setTimeout(startGame, 150); });
+$('#btn-menu').addEventListener('click', ()=>{ sfx.click(); closeModal('gameover-overlay'); show('menu'); $('#menu-last').textContent = fa(state.best || 0); });
+
+$('#btn-sound').addEventListener('click', ()=>{
+  state.sound = !state.sound; persist();
+  $('#menu-sound').textContent = state.sound ? 'روشن' : 'خاموش';
+  if (state.sound) sfx.click();
+});
+$('#menu-sound').textContent = state.sound ? 'روشن' : 'خاموش';
+$('#menu-last').textContent = fa(state.best || 0);
+})();
+</script>
 </body>
 </html>
